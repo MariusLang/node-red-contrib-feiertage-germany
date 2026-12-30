@@ -163,7 +163,7 @@ module.exports = function (RED) {
       id: 'New Year',
       name: newYearName,
       dateObj: Feiertage.getNeujahr(Feiertage.formatDateObj, currentYear),
-      dateDE: Feiertage.getNeujahr(Feiertage.formatDateObj, currentYear),
+      dateDE: Feiertage.getNeujahr(Feiertage.formatDE, currentYear),
     };
     const epiphany = {
       id: 'Epiphany',
@@ -921,7 +921,7 @@ module.exports = function (RED) {
       if ((new Date(weiberfastnacht.dateObj) - new Date(`${currentYear}-${currentMonth}-${currentDay}`)) < 0) {
         // eslint-disable-next-line max-len
         weiberfastnacht.dateObj = Feiertage.getWeiberfastnacht(Feiertage.formatDateObj, currentYear + 1);
-        weiberfastnacht.datedE = Feiertage.getWeiberfastnacht(Feiertage.formatDE, currentYear + 1);
+        weiberfastnacht.dateDE = Feiertage.getWeiberfastnacht(Feiertage.formatDE, currentYear + 1);
       }
       if ((new Date(valentinstag.dateObj) - new Date(`${currentYear}-${currentMonth}-${currentDay}`)) < 0) {
         valentinstag.dateObj = Feiertage.getValentinstag(Feiertage.formatDateObj, currentYear + 1);
@@ -1108,24 +1108,52 @@ module.exports = function (RED) {
       }
     }
 
-    function isTodayHoliday() {
-      // outputs boolean whether today is holiday
+    function formatHolidayPayload(holidayItem) {
+      if (checkArray) {
+        return Object.values(holidayItem);
+      }
+      return { ...holidayItem };
+    }
+
+    function findTodayHoliday() {
+      setCurrentDate(); // refresh current date
       refreshHoliday(); // refresh holiday array
-      let todayHoliday;
-      if (holiday.length === 0) {
-        todayHoliday = false; // if there aren't items in holiday array --> today cant' be holiday
-      } else {
-        for (let i = 0; i < holiday.length; i += 1) {
-          const element = holiday[i];
-          if (new Date(element.dateObj).valueOf() - new Date(`${currentYear}-${currentMonth}-${currentDay}T00:00:00.000Z`).valueOf() === 0) {
-            todayHoliday = true;
-            break;
-          } else {
-            todayHoliday = false;
-          }
+      const todayTimestamp = new Date(`${currentYear}-${currentMonth}-${currentDay}T00:00:00.000Z`).valueOf();
+      for (let i = 0; i < holiday.length; i += 1) {
+        const element = holiday[i];
+        if (new Date(element.dateObj).valueOf() === todayTimestamp) {
+          return element;
         }
       }
-      node.send({ payload: todayHoliday });
+      return null;
+    }
+
+    function isTodayHoliday() {
+      // outputs boolean whether today is holiday, along with holiday details
+      const todayHoliday = findTodayHoliday();
+      if (todayHoliday) {
+        node.send({
+          payload: true,
+          holidayName: todayHoliday.name,
+          holiday: formatHolidayPayload(todayHoliday),
+        });
+      } else {
+        node.send({
+          payload: false,
+          holidayName: null,
+          holiday: null,
+        });
+      }
+    }
+
+    function sendTodayHoliday() {
+      // outputs detailed information about today's holiday, or null if today is not a holiday
+      const todayHoliday = findTodayHoliday();
+      if (todayHoliday) {
+        node.send({ payload: formatHolidayPayload(todayHoliday) });
+      } else {
+        node.send({ payload: null });
+      }
     }
 
     function isTomorrowHoliday() {
@@ -1218,6 +1246,9 @@ module.exports = function (RED) {
           break;
         case 'isTodayHoliday':
           isTodayHoliday();
+          break;
+        case 'todayHoliday':
+          sendTodayHoliday();
           break;
         case 'isTomorrowHoliday':
           isTomorrowHoliday();

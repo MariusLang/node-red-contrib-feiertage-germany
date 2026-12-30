@@ -715,7 +715,8 @@
     <h3><span style="color: #339900;">Input</span></h3>
     <p>The input can be used to trigger special outputs. The keywords are listed below.</p>
     <ul>
-        <li><p><b>isTodayHoliday</b> boolean whether today is holiday</p></li>
+        <li><p><b>isTodayHoliday</b> boolean whether today is holiday (also includes <code>msg.holidayName</code> and <code>msg.holiday</code>)</p></li>
+        <li><p><b>todayHoliday</b> detailed information about today's holiday (or <code>null</code> if today is not a holiday)</p></li>
         <li><p><b>isTomorrowHoliday</b> boolean whether tomorrow is holiday</p></li>
         <li><p><b>isChristmasTime</b> boolean whether today is Christmas time (1. Advent - Heilige drei Könige)</p></li>
         <li><p><b>nextHoliday</b> information about next holiday</p></li>
