@@ -64,14 +64,15 @@ sudo reboot
 
 The input can be used to trigger special outputs. The keywords are listed below.
 
-| msg.payload       | output                                                                    |
-|-------------------|---------------------------------------------------------------------------|
-| isTodayHoliday    | boolean whether today is holiday                                          |
-| isTomorrowHoliday | boolean whether tomorrow is holiday                                       |
-| isChristmasTime   | boolean whether today is Christmas time (1. Advent - Heilige drei Könige) |
-| nextHoliday       | information about next holiday                                            |
-| nextThreeHolidays | information about next 3 holidays                                         |
-| all               | information about all holidays                                            |
+| msg.payload       | output                                                                               |
+|-------------------|--------------------------------------------------------------------------------------|
+| isTodayHoliday    | boolean whether today is holiday (also includes `msg.holidayName` and `msg.holiday`) |
+| todayHoliday      | detailed information about today's holiday (or `null` if today is not a holiday)     |
+| isTomorrowHoliday | boolean whether tomorrow is holiday                                                  |
+| isChristmasTime   | boolean whether today is Christmas time (1. Advent - Heilige drei Könige)            |
+| nextHoliday       | information about next holiday                                                       |
+| nextThreeHolidays | information about next 3 holidays                                                    |
+| all               | information about all holidays                                                       |
 
 ### Output
 
